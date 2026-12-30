@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0a0a0a"/>
+  <g fill="none" stroke="#c01e26" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left and right loops -->
+    <path d="M226 268 H168 C118 268 98 302 98 344 C98 392 126 420 170 420 C206 420 226 396 226 356 Z"/>
+    <path d="M286 268 H344 C394 268 414 302 414 344 C414 392 386 420 342 420 C306 420 286 396 286 356 Z"/>
+    <!-- Center crossbar -->
+    <line x1="214" y1="268" x2="298" y2="268"/>
+  </g>
+  <!-- Tapered twin blades -->
+  <path d="M213 268 L223 76 L239 268 Z" fill="#c01e26"/>
+  <path d="M273 268 L289 76 L299 268 Z" fill="#c01e26"/>
+</svg>

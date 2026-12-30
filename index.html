@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>ZEMENAY — Staff Admin</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0a;
+      --surface: #131315;
+      --surface-2: #1c1c20;
+      --border: #28282f;
+      --text: #f3f2f0;
+      --muted: #9b9b9f;
+      --accent: #c01e26;
+      --accent-light: #e5484d;
+      --accent-soft: rgba(192, 30, 38, 0.15);
+      --btn-ink: #ffffff;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(192, 30, 38, 0.15) 0%, var(--bg) 44%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 64px; }
+    .auth-wrap { max-width: 420px; margin: 36px auto; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 0 18px; border-bottom: 1px solid var(--border);
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .brand-header { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 52px; width: auto; max-width: 140px; object-fit: contain; display: block; }
+    .auth-logo { height: 92px; width: auto; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 14px; }
+    .brand-lockup { display: flex; flex-direction: column; }
+    .brand-name {
+      font-size: 1.35rem; letter-spacing: 0.24em; font-weight: 400;
+      color: #d4d4d8; text-transform: uppercase;
+    }
+    .brand-tag { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.04em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.55); }
+    .dot.err { background: var(--danger); }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      appearance: none; border: 1px solid var(--border); cursor: pointer;
+      background: var(--surface-2); color: var(--text); font-size: 0.88rem; font-weight: 600;
+      padding: 10px 14px; border-radius: 10px; transition: 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; font-family: inherit;
+    }
+    button:hover, .btn:hover { border-color: var(--accent); }
+    button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--btn-ink); border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-ok { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--ok); }
+    .btn-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+    .btn-danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.35); color: var(--danger); }
+    .btn-wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.45); color: #4ade80; }
+    .btn-tg { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; }
+    .btn-block { width: 100%; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
+    }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.92rem; outline: none; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 88px; }
+    .field { margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    }
+    .badge-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-light); }
+    .badge-ok { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--ok); }
+    .badge-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+    .badge-danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: var(--danger); }
+
+    .error-box {
+      padding: 11px 13px; border-radius: 10px; font-size: 0.84rem;
+      background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fca5a5; margin-bottom: 14px;
+    }
+    .note-box {
+      padding: 11px 13px; border-radius: 10px; font-size: 0.84rem;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d; margin-bottom: 14px;
+    }
+
+    /* KPIs & Tabs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 16px;
+    }
+    .kpi .num { font-size: 1.7rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .kpi .lbl { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+      margin-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      white-space: nowrap; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 9px 14px; border-radius: 10px;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent-light);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Scanner & Customer Pass Inspector */
+    .checkin-layout { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .checkin-layout { grid-template-columns: 1fr; } }
+
+    .scanner-stage {
+      position: relative; background: #000; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    }
+    .scanner-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scanner-reticle {
+      position: absolute; width: 62%; aspect-ratio: 1;
+      border: 2px solid var(--accent); border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .scanner-placeholder {
+      text-align: center; padding: 18px; color: var(--muted); font-size: 0.85rem;
+    }
+
+    .lookup-results {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+      max-height: 220px; overflow-y: auto;
+    }
+    .lookup-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); text-align: left; width: 100%;
+    }
+    .lookup-item:hover { border-color: var(--accent); background: var(--surface-2); }
+
+    .pass-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .pass-code-lg {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem; font-weight: 800; color: var(--accent-light); letter-spacing: 0.08em;
+    }
+    .progress-wrap {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin: 14px 0;
+    }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; }
+    .progress-track {
+      height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease;
+    }
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0;
+    }
+    @media (max-width: 560px) { .mini-stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-tile {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--accent-light); }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Tables, Queue, Feedback & Broadcast */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent-light); }
+
+    .queue-item, .fb-item {
+      border: 1px solid var(--border); background: var(--bg);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .queue-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .queue-msg {
+      font-size: 0.85rem; color: var(--muted); background: var(--surface);
+      border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border);
+      white-space: pre-wrap;
+    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .bc-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .toolbar > input { flex: 1; min-width: 190px; }
+    .toolbar > select { width: auto; min-width: 150px; }
+
+    /* Store QR */
+    .qr-layout { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 720px) { .qr-layout { grid-template-columns: 1fr; } }
+    .qr-frame {
+      background: #fff; padding: 16px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 252px; width: fit-content; margin: 0 auto;
+    }
+
+    /* Native Dialog */
+    dialog {
+      margin: auto; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; width: min(520px, calc(100vw - 28px));
+      max-height: calc(100vh - 36px); overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(2px); }
+
+    .hint { font-size: 0.82rem; color: var(--muted); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .stars-inline { color: var(--accent-light); letter-spacing: 0.05em; }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; border: 1px solid var(--accent);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 200;
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .hidden { display: none !important; }
+    .print-only { display: none; }
+
+    /* Print Table Tent */
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      header, #authView, .kpi-grid, .tabs, .tab-panel:not(#tab-settings),
+      #settingsConfigCard, #storeQrCard .qr-controls, #toast, dialog {
+        display: none !important;
+      }
+      #adminView, #tab-settings, #storeQrCard { display: block !important; }
+      .card { border: none !important; background: #fff !important; box-shadow: none !important; padding: 0 !important; }
+      .qr-layout { display: block !important; text-align: center; }
+      .print-only { display: block !important; margin-bottom: 18px; color: #111; }
+      .print-mark { width: 76px; height: 76px; margin: 0 auto 10px; display: block; }
+      .print-brand { font-size: 2.3rem; letter-spacing: 0.28em; font-weight: 500; margin-bottom: 4px; color: #111; }
+      .print-city { font-size: 0.95rem; letter-spacing: 0.34em; color: #555; margin-bottom: 14px; }
+      .print-offer { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; color: #c01e26; }
+      .print-sub { font-size: 1rem; color: #444; }
+      .qr-frame { border: 2px solid #111; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand-header">
+        <img src="./logo.png" alt="ZEMENAY Addis Ababa" class="brand-logo" id="brandLogo" />
+        <div class="brand-lockup">
+          <span class="brand-name hidden" id="brandTitle">ZEMENAY</span>
+          <span class="brand-tag" id="brandTagline">Staff Admin Console • Addis Ababa</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-sm btn-primary hidden" id="installPwaBtn">Install App</button>
+        <span class="sync-pill hidden" id="syncBadge"><span class="dot" id="syncDot"></span><span id="syncText">Connecting...</span></span>
+        <span class="sync-pill hidden" id="staffEmailBadge"></span>
+        <button type="button" class="btn-sm btn-danger hidden" id="signOutBtn">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- ================= STAFF SIGN-IN VIEW ================= -->
+    <main id="authView" class="auth-wrap">
+      <section class="card">
+        <div style="margin-bottom:18px;text-align:center;">
+          <img src="./logo.png" alt="ZEMENAY Addis Ababa" class="auth-logo" id="authLogo" />
+          <span class="badge badge-accent">Private Staff Portal</span>
+          <h1 style="font-size:1.25rem;margin-top:8px;">Staff Sign In</h1>
+          <p class="hint">Sign in with your authorized ZEMENAY staff email and password.</p>
+        </div>
+        <div id="authError" class="error-box hidden" role="alert"></div>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginEmail">Staff Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="staff@zemenay.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn-primary btn-block" id="loginBtn">Sign In</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ================= STAFF ADMIN DASHBOARD ================= -->
+    <main id="adminView" class="hidden">
+      <section class="kpi-grid" aria-label="Overview metrics">
+        <div class="kpi"><div class="num" id="kpiTotal">0</div><div class="lbl">Total VIP Customers</div></div>
+        <div class="kpi"><div class="num" id="kpiUnclaimed">0</div><div class="lbl">Unclaimed Vouchers</div></div>
+        <div class="kpi"><div class="num" id="kpiRedeemed">0</div><div class="lbl">Redeemed Vouchers</div></div>
+        <div class="kpi"><div class="num" id="kpiRating">—</div><div class="lbl" id="kpiRatingSub">Avg Rating (0 reviews)</div></div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="checkin">Scan &amp; Check-In</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="customers">Customers</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="feedback">Feedback</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="queue">Follow-Up Queue</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="broadcast">Broadcast</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="settings">Store QR &amp; Settings</button>
+      </nav>
+
+      <!-- TAB 1: SCAN & FAST CHECK-IN -->
+      <section id="tab-checkin" class="tab-panel active">
+        <div class="checkin-layout">
+          <div class="card">
+            <h2 style="font-size:1.08rem;margin-bottom:6px;">QR Scanner &amp; Quick Lookup</h2>
+            <p class="hint" style="margin-bottom:12px;">Scan a customer's VIP Pass QR code or type their code, phone, or name.</p>
+
+            <div class="scanner-stage" id="scannerStage">
+              <video id="scannerVideo" class="hidden" playsinline muted></video>
+              <div id="scannerReticle" class="scanner-reticle hidden"></div>
+              <div id="scannerPlaceholder" class="scanner-placeholder">
+                Camera is paused.<br />Tap <strong>Start QR Scanner</strong> below to scan a VIP pass.
+              </div>
+            </div>
+            <div class="actions-row" style="margin-bottom:14px;">
+              <button type="button" class="btn-primary btn-sm" id="startScanBtn" style="flex:1;">Start QR Scanner</button>
+              <button type="button" class="btn-sm btn-danger hidden" id="stopScanBtn" style="flex:1;">Stop Camera</button>
+              <button type="button" class="btn-sm" id="walkinAddBtn">+ Walk-In</button>
+            </div>
+            <p id="scannerStatus" class="hint" style="margin-bottom:14px;"></p>
+
+            <hr class="divider" />
+
+            <div class="field" style="margin-bottom:8px;">
+              <label for="manualLookupInput">Manual VIP Code / Phone / Name</label>
+              <div style="display:flex;gap:8px;">
+                <input id="manualLookupInput" type="search" placeholder="e.g. ZEM-4K8M2 or 0911..." />
+                <button type="button" class="btn-sm btn-primary" id="manualLookupBtn">Find</button>
+              </div>
+            </div>
+            <div id="lookupResults" class="lookup-results"></div>
+          </div>
+
+          <div class="card" id="selectedCustomerPanel">
+            <div id="noCustomerSelected" style="text-align:center;padding:32px 12px;">
+              <span class="badge badge-accent">Ready at Counter</span>
+              <h3 style="margin-top:10px;font-size:1.1rem;">No customer selected</h3>
+              <p class="hint" style="margin-top:4px;">Scan a VIP QR code, search on the left, or tap any customer in the Customers tab to check them in and manage rewards.</p>
+            </div>
+            <div id="customerDetailContent" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CUSTOMERS -->
+      <section id="tab-customers" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <input id="custSearch" type="search" placeholder="Search name, phone, VIP code, email, or notes..." />
+            <select id="custFilter" aria-label="Filter customers">
+              <option value="all">All Customers</option>
+              <option value="unclaimed">Unclaimed Voucher</option>
+              <option value="redeemed">Redeemed</option>
+              <option value="repeat">Repeat VIPs (2+ visits)</option>
+              <option value="milestone">Milestone Ready</option>
+              <option value="notes">Has Staff Notes</option>
+            </select>
+            <button type="button" class="btn-sm btn-primary" id="addCustomerBtn">+ Add Customer</button>
+            <button type="button" class="btn-sm" id="refreshBtn">Refresh</button>
+            <button type="button" class="btn-sm" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>VIP Pass</th>
+                  <th>Visits &amp; Progress</th>
+                  <th>Feedback</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="custTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FEEDBACK -->
+      <section id="tab-feedback" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <input id="fbSearch" type="search" placeholder="Search by VIP code, customer name, or comment..." />
+            <select id="fbFilter" aria-label="Filter feedback">
+              <option value="all">All Ratings</option>
+              <option value="low">Needs Attention (1–3★)</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+            </select>
+            <button type="button" class="btn-sm" id="refreshFbBtn">Refresh</button>
+          </div>
+          <p class="hint" id="fbSummaryLabel" style="margin-bottom:14px;"></p>
+          <div id="feedbackList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FOLLOW-UP QUEUE -->
+      <section id="tab-queue" class="tab-panel">
+        <div class="card">
+          <div class="queue-head" style="margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:1.12rem;">Automated Retention Queue</h2>
+              <p class="hint" id="queueCountLabel">1-tap WhatsApp, SMS, or Telegram reminders.</p>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input type="checkbox" id="includeAllReminders" style="width:auto;" />
+              <span>Show all unclaimed</span>
+            </label>
+          </div>
+          <div id="queueContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROMO BROADCAST -->
+      <section id="tab-broadcast" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.12rem;margin-bottom:6px;">Slow-Day Flash Promo Broadcast</h2>
+          <p class="hint" style="margin-bottom:14px;">Compose one message to fill quiet days or announce a new capsule drop, log it to Firebase, and send via WhatsApp or SMS.</p>
+          <div class="actions-row" style="margin-bottom:12px;">
+            <button type="button" class="btn-sm" id="bcTemplateSlow">Load "Slow Monday" Template</button>
+            <button type="button" class="btn-sm" id="bcTemplateDrop">Load "New Drop" Template</button>
+          </div>
+          <div class="field">
+            <label for="bcAudience">Audience</label>
+            <select id="bcAudience">
+              <option value="all">All VIP Customers</option>
+              <option value="unclaimed">Unclaimed Vouchers Only</option>
+              <option value="repeat">Repeat VIPs Only (2+ visits)</option>
+              <option value="milestone">Milestone-Ready VIPs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bcText">Broadcast Message (use {name} and {code} to personalize)</label>
+            <textarea id="bcText" placeholder="Hi {name}! Today only..."></textarea>
+          </div>
+          <div class="actions-row" style="margin-bottom:18px;">
+            <button type="button" class="btn-primary btn-sm" id="bcCopyAllBtn">Copy Message + Phone List</button>
+            <button type="button" class="btn-sm btn-ok" id="bcLogBtn">Save Broadcast to History</button>
+          </div>
+          <h3 style="font-size:0.95rem;margin-bottom:10px;">Tap-to-Send Checklist</h3>
+          <div id="bcRecipientList"></div>
+          <hr class="divider" />
+          <h3 style="font-size:0.95rem;margin-bottom:8px;">Past Broadcasts</h3>
+          <div id="bcHistoryList" class="hint">No broadcasts logged yet.</div>
+        </div>
+      </section>
+
+      <!-- TAB 6: STORE QR & PUBLIC /config SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card" id="storeQrCard">
+          <div class="print-only">
+            <svg class="print-mark" viewBox="0 0 512 512" aria-hidden="true">
+              <g fill="none" stroke="#c01e26" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M226 268 H168 C118 268 98 302 98 344 C98 392 126 420 170 420 C206 420 226 396 226 356 Z"/>
+                <path d="M286 268 H344 C394 268 414 302 414 344 C414 392 386 420 342 420 C306 420 286 396 286 356 Z"/>
+                <line x1="214" y1="268" x2="298" y2="268"/>
+              </g>
+              <path d="M213 268 L223 76 L239 268 Z" fill="#c01e26"/>
+              <path d="M273 268 L289 76 L299 268 Z" fill="#c01e26"/>
+            </svg>
+            <div class="print-brand" id="printBrand">ZEMENAY</div>
+            <div class="print-city" id="printCity">Addis Ababa</div>
+            <div class="print-offer" id="printOffer">Scan for 15% off your next piece</div>
+            <div class="print-sub" id="printSub">Join our VIP Club for instant rewards &amp; birthday perks</div>
+          </div>
+          <div class="qr-layout">
+            <div class="qr-frame" id="qrBox" aria-label="Printable Store QR Code"></div>
+            <div class="qr-controls">
+              <h2 style="font-size:1.12rem;margin-bottom:6px;">Printable Store / Packaging QR Code</h2>
+              <p class="hint" style="margin-bottom:12px;">Print this table tent for your counter or clothing tags. Customers scan once to open the public check-in page and unlock their VIP pass.</p>
+              <div class="field">
+                <label for="qrTargetInput">Public Customer Check-In URL</label>
+                <input id="qrTargetInput" type="url" value="https://brookzewge.github.io/zemenay-loyalty/" />
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn-primary btn-sm" id="regenQrBtn">Update QR</button>
+                <button type="button" class="btn-sm" id="copyQrLinkBtn">Copy Link</button>
+                <button type="button" class="btn-sm" id="downloadQrBtn">Download PNG</button>
+                <button type="button" class="btn-sm" id="printQrBtn">Print Table Tent</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="settingsConfigCard">
+          <h2 style="font-size:1.12rem;margin-bottom:6px;">Public Store Settings (<code>/config</code>)</h2>
+          <p class="hint" style="margin-bottom:16px;">These public settings control branding, reward rules, promo banner, and contact info shown on the customer check-in page.</p>
+          <div class="grid-2">
+            <div class="field"><label for="setBrand">Brand Name</label><input id="setBrand" type="text" /></div>
+            <div class="field"><label for="setTagline">Tagline</label><input id="setTagline" type="text" /></div>
+            <div class="field"><label for="setCity">City / Location</label><input id="setCity" type="text" /></div>
+            <div class="field">
+              <label for="setAccent">Accent Color</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="setAccent" type="color" style="height:42px;padding:4px;flex:1;" />
+                <button type="button" class="btn-sm" id="resetCrimsonBtn" title="Set to ZEMENAY Crimson (#c01e26)">ZEMENAY Red</button>
+              </div>
+            </div>
+            <div class="field"><label for="setWelcome">Welcome Offer</label><input id="setWelcome" type="text" /></div>
+            <div class="field"><label for="setPrefix">Voucher Code Prefix (e.g. ZEM)</label><input id="setPrefix" type="text" maxlength="5" style="text-transform:uppercase" /></div>
+            <div class="field"><label for="setDays">Voucher Validity (Days)</label><input id="setDays" type="number" min="1" max="365" /></div>
+            <div class="field"><label for="setPoints">Loyalty Points per Visit</label><input id="setPoints" type="number" min="1" max="500" /></div>
+            <div class="field"><label for="setMilestoneVisits">Reward Milestone (Visits)</label><input id="setMilestoneVisits" type="number" min="2" max="50" /></div>
+            <div class="field"><label for="setMilestoneLabel">Milestone Reward Description</label><input id="setMilestoneLabel" type="text" /></div>
+            <div class="field"><label for="setBirthday">Birthday Offer</label><input id="setBirthday" type="text" /></div>
+            <div class="field"><label for="setReferral">Bring-a-Friend Offer</label><input id="setReferral" type="text" /></div>
+            <div class="field"><label for="setWebsite">Website</label><input id="setWebsite" type="url" /></div>
+            <div class="field"><label for="setReviewUrl">Google Review Link</label><input id="setReviewUrl" type="url" /></div>
+            <div class="field"><label for="setContactPhone">Contact Phone / WhatsApp</label><input id="setContactPhone" type="tel" placeholder="e.g. +251 911 22 33 44" /></div>
+            <div class="field"><label for="setContactEmail">Contact Email</label><input id="setContactEmail" type="email" placeholder="hello@zemenay.com" /></div>
+          </div>
+          <div class="field">
+            <label for="setPromoBanner">Live Promo Banner (optional — shown at top of customer page when non-empty)</label>
+            <input id="setPromoBanner" type="text" placeholder="e.g. New Addis Capsule now in store — VIPs get early access!" />
+          </div>
+          <div class="actions-row" style="margin-top:8px;">
+            <button type="button" class="btn-primary" id="saveSettingsBtn">Save Public Settings</button>
+            <span class="hint" id="settingsStatus"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Customer Dialog -->
+  <dialog id="customerDialog" aria-labelledby="dialogTitle">
+    <form id="customerDialogForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="dialogTitle" style="font-size:1.15rem;">Edit Customer</h2>
+        <button type="button" class="btn-ghost btn-sm" id="closeDialogBtn" aria-label="Close">✕</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="grid-2">
+        <div class="field"><label for="editName">Full Name *</label><input id="editName" type="text" required /></div>
+        <div class="field"><label for="editPhone">Phone / WhatsApp *</label><input id="editPhone" type="tel" required /></div>
+        <div class="field"><label for="editEmail">Email</label><input id="editEmail" type="email" /></div>
+        <div class="field"><label for="editTelegram">Telegram</label><input id="editTelegram" type="text" placeholder="@username" /></div>
+        <div class="field"><label for="editBirthday">Birthday</label><input id="editBirthday" type="date" /></div>
+        <div class="field"><label for="editCode">VIP Code</label><input id="editCode" type="text" style="text-transform:uppercase" /></div>
+        <div class="field"><label for="editVisits">Visits</label><input id="editVisits" type="number" min="0" /></div>
+        <div class="field"><label for="editPoints">Points</label><input id="editPoints" type="number" min="0" /></div>
+        <div class="field"><label for="editRewardsRedeemed">Milestone Rewards Redeemed</label><input id="editRewardsRedeemed" type="number" min="0" /></div>
+        <div class="field"><label for="editReferredBy">Referred By Code</label><input id="editReferredBy" type="text" style="text-transform:uppercase" /></div>
+      </div>
+      <div class="field">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="editRedeemed" style="width:auto;" />
+          <span>Welcome voucher redeemed</span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="editStaffNotes">Staff Notes (private — visible only in Staff Admin)</label>
+        <textarea id="editStaffNotes" placeholder="Sizing preferences, favorite silhouettes, styling notes..."></textarea>
+      </div>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button type="button" id="cancelDialogBtn">Cancel</button>
+        <button type="submit" class="btn-primary" id="saveDialogBtn">Save Customer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const FIREBASE_API_KEY = "AIzaSyDf51P6owwUbo6lfK-HIkg6-7hiNK31IOQ";
+      const DATABASE_URL = "https://zemenay-vip-default-rtdb.firebaseio.com";
+      const PUBLIC_LOYALTY_URL = "https://brookzewge.github.io/zemenay-loyalty/";
+      const STORAGE_AUTH = "zemenay_staff_auth_v1";
+
+      const DEFAULT_CONFIG = {
+        brandName: "ZEMENAY",
+        tagline: "Sustainable, Size-Inclusive Wearable Art",
+        city: "Addis Ababa",
+        website: "https://zemenay.com",
+        accent: "#c01e26",
+        voucherPrefix: "ZEM",
+        welcomeOffer: "15% off your next piece",
+        voucherDays: 14,
+        birthdayOffer: "20% off + complimentary styling during your birthday week",
+        referralOffer: "Bring a friend — you both get 15% off your next order",
+        reviewUrl: "https://g.page/r/",
+        pointsPerVisit: 10,
+        rewardMilestoneVisits: 5,
+        rewardMilestoneLabel: "25% off + complimentary styling on your 5th visit",
+        promoBanner: "",
+        contactPhone: "",
+        contactEmail: ""
+      };
+
+      const state = {
+        auth: null,
+        refreshInFlight: null,
+        refreshTimer: null,
+        config: { ...DEFAULT_CONFIG },
+        customers: {},
+        feedback: {},
+        broadcasts: {},
+        selectedCustomerId: null,
+        bcSentIds: new Set(),
+        deferredInstallPrompt: null,
+        scannerStream: null,
+        scannerRaf: null,
+        scannerActive: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (c) => (
+          { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+        ));
+      }
+
+      function hexToRgba(hex, a) {
+        const h = String(hex || "#c01e26").replace("#", "").trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return `rgba(192,30,38,${a})`;
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+
+      function accentLightHex(hex) {
+        const h = String(hex || "#c01e26").replace("#", "").trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#e5484d";
+        const r = Math.min(255, Math.round(parseInt(h.slice(0, 2), 16) + (255 - parseInt(h.slice(0, 2), 16)) * 0.24));
+        const g = Math.min(255, Math.round(parseInt(h.slice(2, 4), 16) + (255 - parseInt(h.slice(2, 4), 16)) * 0.18));
+        const b = Math.min(255, Math.round(parseInt(h.slice(4, 6), 16) + (255 - parseInt(h.slice(4, 6), 16)) * 0.18));
+        return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      }
+
+      function contrastInk(hex) {
+        const h = String(hex || "#c01e26").replace("#", "").trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#ffffff";
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 155 ? "#111111" : "#ffffff";
+      }
+
+      function normalizePhone(raw) {
+        let s = String(raw || "").replace(/[^\d+]/g, "");
+        if (s.startsWith("+")) s = s.slice(1);
+        if (s.startsWith("00")) s = s.slice(2);
+        if (s.startsWith("0") && s.length === 10) s = "251" + s.slice(1);
+        return s.replace(/\D/g, "");
+      }
+
+      function waUrl(phone, text) {
+        const p = normalizePhone(phone);
+        return p ? `https://wa.me/${p}?text=${encodeURIComponent(text)}` : "";
+      }
+
+      function smsUrl(phone, text) {
+        const p = normalizePhone(phone);
+        return p ? `sms:+${p}?body=${encodeURIComponent(text)}` : "";
+      }
+
+      function tgUrl(handle) {
+        const h = String(handle || "").trim().replace(/^@/, "");
+        return h ? `https://t.me/${encodeURIComponent(h)}` : "";
+      }
+
+      function copyText(txt, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(
+            () => toast(label || "Copied!"),
+            () => fallbackCopy(txt, label)
+          );
+        } else {
+          fallbackCopy(txt, label);
+        }
+      }
+
+      function fallbackCopy(txt, label) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); toast(label || "Copied!"); } catch (_) {}
+        ta.remove();
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? "—" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? "—" : d.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+      }
+
+      function daysSince(iso) {
+        if (!iso) return 0;
+        return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+      }
+
+      function daysUntilBirthday(bday) {
+        if (!bday || !/^\d{4}-\d{2}-\d{2}$/.test(bday)) return null;
+        const [, mm, dd] = bday.split("-").map(Number);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let next = new Date(now.getFullYear(), mm - 1, dd);
+        if (next < today) next = new Date(now.getFullYear() + 1, mm - 1, dd);
+        return Math.round((next - today) / 86400000);
+      }
+
+      function makeVoucherCode() {
+        const existing = new Set(Object.values(state.customers).map((c) => String(c.code || "").toUpperCase()));
+        const pfx = (state.config.voucherPrefix || "ZEM").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "ZEM";
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const bytes = new Uint8Array(5);
+          if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(bytes);
+          } else {
+            for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+          }
+          let suffix = "";
+          for (let i = 0; i < bytes.length; i++) suffix += alphabet[bytes[i] % alphabet.length];
+          code = `${pfx}-${suffix}`;
+          if (!existing.has(code)) break;
+        }
+        return code;
+      }
+
+      function setSyncStatus(mode, text) {
+        const dot = $("syncDot");
+        dot.className = "dot" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
+        $("syncText").textContent = text;
+      }
+
+      function getMilestoneVisits() {
+        return Math.max(2, Number(state.config.rewardMilestoneVisits) || 5);
+      }
+
+      function getPublicLoyaltyUrl() {
+        return ($("qrTargetInput").value || PUBLIC_LOYALTY_URL).trim() || PUBLIC_LOYALTY_URL;
+      }
+
+      /* ---------- Firebase Auth REST + Automatic Token Refresh ---------- */
+      function mapAuthError(code) {
+        const map = {
+          INVALID_LOGIN_CREDENTIALS: "Invalid email or password.",
+          INVALID_EMAIL: "Please enter a valid email address.",
+          EMAIL_NOT_FOUND: "No staff account found with that email.",
+          INVALID_PASSWORD: "Invalid email or password.",
+          USER_DISABLED: "This staff account has been disabled.",
+          TOO_MANY_ATTEMPTS_TRY_LATER: "Too many failed attempts. Please wait a moment and try again."
+        };
+        return map[code] || (code ? `Sign-in failed (${code}).` : "Sign-in failed. Please try again.");
+      }
+
+      function saveAuthSession(authObj) {
+        state.auth = authObj;
+        try { localStorage.setItem(STORAGE_AUTH, JSON.stringify(authObj)); } catch (_) {}
+        scheduleTokenRefresh();
+      }
+
+      function loadAuthSession() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_AUTH) || "null");
+          if (raw && raw.refreshToken) return raw;
+        } catch (_) {}
+        return null;
+      }
+
+      function clearAuthSession() {
+        stopScanner();
+        if (state.refreshTimer) {
+          clearTimeout(state.refreshTimer);
+          state.refreshTimer = null;
+        }
+        state.auth = null;
+        state.refreshInFlight = null;
+        state.customers = {};
+        state.feedback = {};
+        state.broadcasts = {};
+        state.selectedCustomerId = null;
+        state.bcSentIds.clear();
+        try { localStorage.removeItem(STORAGE_AUTH); } catch (_) {}
+      }
+
+      function scheduleTokenRefresh() {
+        if (state.refreshTimer) clearTimeout(state.refreshTimer);
+        if (!state.auth || !state.auth.expiresAt) return;
+        const msUntilRefresh = Math.max(30000, (state.auth.expiresAt - Date.now()) - 180000);
+        state.refreshTimer = setTimeout(() => {
+          refreshIdToken().catch(() => {});
+        }, Math.min(msUntilRefresh, 45 * 60 * 1000));
+      }
+
+      async function signInWithEmailPassword(email, password) {
+        const res = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, returnSecureToken: true })
+          }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.idToken) {
+          throw new Error(mapAuthError(data?.error?.message));
+        }
+        const expiresInSec = Number(data.expiresIn) || 3600;
+        saveAuthSession({
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + expiresInSec * 1000,
+          email: data.email || email,
+          localId: data.localId || ""
+        });
+      }
+
+      async function refreshIdToken() {
+        if (!state.auth || !state.auth.refreshToken) {
+          throw new Error("No active session");
+        }
+        if (state.refreshInFlight) return state.refreshInFlight;
+
+        state.refreshInFlight = (async () => {
+          const body = new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token: state.auth.refreshToken
+          });
+          const res = await fetch(
+            `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: body.toString()
+            }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.id_token) {
+            throw new Error("Session expired");
+          }
+          const expiresInSec = Number(data.expires_in) || 3600;
+          saveAuthSession({
+            idToken: data.id_token,
+            refreshToken: data.refresh_token || state.auth.refreshToken,
+            expiresAt: Date.now() + expiresInSec * 1000,
+            email: state.auth.email || "",
+            localId: data.user_id || state.auth.localId || ""
+          });
+          return state.auth.idToken;
+        })();
+
+        try {
+          return await state.refreshInFlight;
+        } finally {
+          state.refreshInFlight = null;
+        }
+      }
+
+      async function getValidIdToken(forceRefresh) {
+        if (!state.auth) throw new Error("Not signed in");
+        const needsRefresh = forceRefresh || !state.auth.idToken || Date.now() >= (state.auth.expiresAt - 120000);
+        if (needsRefresh) {
+          return await refreshIdToken();
+        }
+        return state.auth.idToken;
+      }
+
+      async function dbRequest(path, options) {
+        const opts = options || {};
+        let token;
+        try {
+          token = await getValidIdToken(false);
+        } catch (_) {
+          handleSessionExpired("Your staff session expired. Please sign in again.");
+          throw new Error("Session expired");
+        }
+
+        const makeUrl = (t) => `${DATABASE_URL}/${path}.json?auth=${encodeURIComponent(t)}`;
+        const fetchOpts = {
+          method: opts.method || "GET",
+          cache: "no-store",
+          headers: opts.body ? { "Content-Type": "application/json" } : undefined,
+          body: opts.body ? JSON.stringify(opts.body) : undefined
+        };
+
+        let res = await fetch(makeUrl(token), fetchOpts);
+        if (res.status === 401) {
+          try {
+            token = await getValidIdToken(true);
+            res = await fetch(makeUrl(token), fetchOpts);
+          } catch (_) {
+            handleSessionExpired("Your staff session expired. Please sign in again.");
+            throw new Error("Session expired");
+          }
+        }
+        if (res.status === 401) {
+          handleSessionExpired("Authorization failed. Please sign in again.");
+          throw new Error("Unauthorized");
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.status === 204 ? null : res.json();
+      }
+
+      function handleSessionExpired(message) {
+        clearAuthSession();
+        showAuthView(message);
+      }
+
+      function showAuthView(errorMsg) {
+        $("adminView").classList.add("hidden");
+        $("syncBadge").classList.add("hidden");
+        $("staffEmailBadge").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden");
+        $("authView").classList.remove("hidden");
+        if (errorMsg) {
+          $("authError").textContent = errorMsg;
+          $("authError").classList.remove("hidden");
+        } else {
+          $("authError").classList.add("hidden");
+        }
+      }
+
+      async function enterDashboard() {
+        $("authView").classList.add("hidden");
+        $("adminView").classList.remove("hidden");
+        $("syncBadge").classList.remove("hidden");
+        $("staffEmailBadge").textContent = state.auth.email || "Staff";
+        $("staffEmailBadge").classList.remove("hidden");
+        $("signOutBtn").classList.remove("hidden");
+        renderStoreQr();
+        await syncAllData();
+      }
+
+      /* ---------- Sync All Authorized RTDB Collections ---------- */
+      async function syncAllData() {
+        setSyncStatus("warn", "Syncing...");
+        try {
+          const [cfg, cust, fb, bc] = await Promise.all([
+            dbRequest("config"),
+            dbRequest("customers"),
+            dbRequest("feedback"),
+            dbRequest("broadcasts")
+          ]);
+          if (cfg && typeof cfg === "object") {
+            const { staffPin, ...safeCfg } = cfg;
+            state.config = { ...DEFAULT_CONFIG, ...safeCfg };
+          } else {
+            state.config = { ...DEFAULT_CONFIG };
+          }
+          state.customers = (cust && typeof cust === "object") ? cust : {};
+          state.feedback = (fb && typeof fb === "object") ? fb : {};
+          state.broadcasts = (bc && typeof bc === "object") ? bc : {};
+          setSyncStatus("live", "Live Firebase");
+          applyConfigToUi();
+          renderAll();
+        } catch (err) {
+          if (state.auth) {
+            setSyncStatus("err", "Sync Error");
+            toast("Could not sync with Firebase. Check your connection.");
+          }
+        }
+      }
+
+      /* ---------- Branding & Config UI ---------- */
+      function applyConfigToUi() {
+        const cfg = state.config;
+        const accent = cfg.accent || "#c01e26";
+        document.documentElement.style.setProperty("--accent", accent);
+        document.documentElement.style.setProperty("--accent-light", accentLightHex(accent));
+        document.documentElement.style.setProperty("--accent-soft", hexToRgba(accent, 0.15));
+        document.documentElement.style.setProperty("--btn-ink", contrastInk(accent));
+        document.body.style.background = `radial-gradient(circle at top right, ${hexToRgba(accent, 0.15)} 0%, var(--bg) 44%)`;
+
+        document.title = `${cfg.brandName} — Staff Admin`;
+        $("brandTitle").textContent = cfg.brandName;
+        const logoImg = $("brandLogo");
+        const isZemenay = String(cfg.brandName || "").trim().toUpperCase() === "ZEMENAY";
+        if (isZemenay && !logoImg.dataset.broken) {
+          logoImg.classList.remove("hidden");
+          $("brandTitle").classList.add("hidden");
+        } else {
+          logoImg.classList.add("hidden");
+          $("brandTitle").classList.remove("hidden");
+        }
+        $("brandTagline").textContent = `Staff Admin Console${cfg.city ? " • " + cfg.city : ""}`;
+
+        $("printBrand").textContent = cfg.brandName;
+        $("printCity").textContent = cfg.city || "";
+        $("printOffer").textContent = `Scan for ${cfg.welcomeOffer}`;
+        $("printSub").textContent = `Join the ${cfg.brandName} VIP Club for instant rewards & birthday perks`;
+
+        $("setBrand").value = cfg.brandName || "";
+        $("setTagline").value = cfg.tagline || "";
+        $("setCity").value = cfg.city || "";
+        $("setAccent").value = accent;
+        $("setWelcome").value = cfg.welcomeOffer || "";
+        $("setPrefix").value = cfg.voucherPrefix || "ZEM";
+        $("setDays").value = cfg.voucherDays || 14;
+        $("setPoints").value = cfg.pointsPerVisit || 10;
+        $("setMilestoneVisits").value = cfg.rewardMilestoneVisits || 5;
+        $("setMilestoneLabel").value = cfg.rewardMilestoneLabel || "";
+        $("setBirthday").value = cfg.birthdayOffer || "";
+        $("setReferral").value = cfg.referralOffer || "";
+        $("setWebsite").value = cfg.website || "";
+        $("setReviewUrl").value = cfg.reviewUrl || "";
+        $("setContactPhone").value = cfg.contactPhone || "";
+        $("setContactEmail").value = cfg.contactEmail || "";
+        $("setPromoBanner").value = cfg.promoBanner || "";
+      }
+
+      /* ---------- Feedback Indexing by VIP Code ---------- */
+      function getFeedbackForCode(code) {
+        const key = String(code || "").trim().toUpperCase();
+        if (!key) return [];
+        return Object.entries(state.feedback)
+          .filter(([, f]) => f && String(f.code || "").trim().toUpperCase() === key)
+          .map(([fid, f]) => ({ fid, ...f }))
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      }
+
+      function findCustomerByCode(code) {
+        const key = String(code || "").trim().toUpperCase();
+        if (!key) return null;
+        return Object.entries(state.customers).find(
+          ([, c]) => c && String(c.code || "").trim().toUpperCase() === key
+        ) || null;
+      }
+
+      function customerRatingSummary(c) {
+        const linked = getFeedbackForCode(c.code);
+        const ratings = linked.map((f) => Number(f.rating)).filter((n) => n >= 1 && n <= 5);
+        if (!ratings.length && c.rating) ratings.push(Number(c.rating));
+        if (!ratings.length) return { avg: null, count: 0, latestNote: c.reviewNote || "" };
+        const avg = ratings.reduce((s, n) => s + n, 0) / ratings.length;
+        const latestNote = (linked.find((f) => f.comment)?.comment) || c.reviewNote || "";
+        return { avg, count: ratings.length, latestNote };
+      }
+
+      /* ---------- Customer Mutations ---------- */
+      async function patchCustomer(id, patch) {
+        await dbRequest(`customers/${id}`, { method: "PATCH", body: patch });
+        if (state.customers[id]) {
+          Object.assign(state.customers[id], patch);
+        }
+        setSyncStatus("live", "Live Firebase");
+        renderAll();
+      }
+
+      async function checkInCustomer(id) {
+        const c = state.customers[id];
+        if (!c) return;
+        const nowIso = new Date().toISOString();
+        const pts = Number(state.config.pointsPerVisit) || 10;
+        await patchCustomer(id, {
+          visits: (Number(c.visits) || 0) + 1,
+          points: (Number(c.points) || 0) + pts,
+          lastVisit: nowIso
+        });
+        toast(`Checked in ${c.name} (+1 visit, +${pts} pts)`);
+      }
+
+      async function redeemWelcomeVoucher(id) {
+        const c = state.customers[id];
+        if (!c) return;
+        const nowIso = new Date().toISOString();
+        const pts = Number(state.config.pointsPerVisit) || 10;
+        await patchCustomer(id, {
+          redeemed: true,
+          redeemedAt: nowIso,
+          visits: (Number(c.visits) || 0) + 1,
+          points: (Number(c.points) || 0) + pts,
+          lastVisit: nowIso
+        });
+        toast(`Welcome voucher redeemed for ${c.name}!`);
+      }
+
+      async function redeemMilestoneReward(id) {
+        const c = state.customers[id];
+        if (!c) return;
+        const nowIso = new Date().toISOString();
+        const nextRedeemed = (Number(c.rewardsRedeemed) || 0) + 1;
+        const stamp = fmtDate(nowIso);
+        const existingNotes = String(c.staffNotes || "").trim();
+        const entry = `[${stamp}] Redeemed VIP milestone reward #${nextRedeemed}`;
+        await patchCustomer(id, {
+          rewardsRedeemed: nextRedeemed,
+          lastVisit: nowIso,
+          staffNotes: existingNotes ? `${existingNotes}\n${entry}` : entry
+        });
+        toast(`Milestone reward #${nextRedeemed} redeemed for ${c.name}!`);
+      }
+
+      async function creditReferrerForCustomer(id) {
+        const c = state.customers[id];
+        if (!c || !c.referredBy || c.referralCredited) return;
+        const match = findCustomerByCode(c.referredBy);
+        if (!match) return toast(`No customer found with code ${c.referredBy}.`);
+        const [refId, refCust] = match;
+        if (refId === id) return toast("Customer cannot refer themselves.");
+        const bonus = Number(state.config.pointsPerVisit) || 10;
+        await Promise.all([
+          patchCustomer(refId, {
+            referralsCount: (Number(refCust.referralsCount) || 0) + 1,
+            points: (Number(refCust.points) || 0) + bonus
+          }),
+          patchCustomer(id, { referralCredited: true })
+        ]);
+        toast(`Credited ${refCust.name} (+1 referral, +${bonus} pts)!`);
+      }
+
+      /* ---------- Tab 1: QR Scanner & Selected Customer Inspector ---------- */
+      function extractCodeFromScan(rawText) {
+        const txt = String(rawText || "").trim();
+        if (!txt) return "";
+        try {
+          if (/^https?:\/\//i.test(txt)) {
+            const u = new URL(txt);
+            const param = u.searchParams.get("code") || u.searchParams.get("ref");
+            if (param) return param.trim().toUpperCase();
+          }
+        } catch (_) {}
+        return txt.toUpperCase();
+      }
+
+      function stopScanner() {
+        state.scannerActive = false;
+        if (state.scannerRaf) {
+          cancelAnimationFrame(state.scannerRaf);
+          state.scannerRaf = null;
+        }
+        if (state.scannerStream) {
+          state.scannerStream.getTracks().forEach((t) => t.stop());
+          state.scannerStream = null;
+        }
+        const video = $("scannerVideo");
+        video.srcObject = null;
+        video.classList.add("hidden");
+        $("scannerReticle").classList.add("hidden");
+        $("scannerPlaceholder").classList.remove("hidden");
+        $("startScanBtn").classList.remove("hidden");
+        $("stopScanBtn").classList.add("hidden");
+      }
+
+      async function startScanner() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $("scannerStatus").textContent = "Camera access is unavailable on this browser. Use manual lookup below.";
+          return;
+        }
+        stopScanner();
+        $("scannerStatus").textContent = "Starting camera...";
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          state.scannerStream = stream;
+          state.scannerActive = true;
+          const video = $("scannerVideo");
+          video.srcObject = stream;
+          await video.play();
+
+          $("scannerPlaceholder").classList.add("hidden");
+          video.classList.remove("hidden");
+          $("scannerReticle").classList.remove("hidden");
+          $("startScanBtn").classList.add("hidden");
+          $("stopScanBtn").classList.remove("hidden");
+
+          const useNative = "BarcodeDetector" in window;
+          let detector = null;
+          if (useNative) {
+            try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (_) { detector = null; }
+          }
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          $("scannerStatus").textContent = "Point camera at the customer's VIP Pass QR code...";
+
+          const tick = async () => {
+            if (!state.scannerActive) return;
+            try {
+              if (video.readyState >= 2 && video.videoWidth > 0) {
+                let rawValue = "";
+                if (detector) {
+                  const codes = await detector.detect(video);
+                  if (codes && codes.length) rawValue = codes[0].rawValue || "";
+                } else if (typeof jsQR !== "undefined") {
+                  canvas.width = video.videoWidth;
+                  canvas.height = video.videoHeight;
+                  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                  const decoded = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+                  if (decoded && decoded.data) rawValue = decoded.data;
+                }
+                if (rawValue) {
+                  const code = extractCodeFromScan(rawValue);
+                  stopScanner();
+                  $("manualLookupInput").value = code;
+                  const match = findCustomerByCode(code);
+                  if (match) {
+                    selectCustomer(match[0]);
+                    $("scannerStatus").textContent = `Scanned ${code} — customer loaded!`;
+                    toast(`Found ${match[1].name} (${code})`);
+                  } else {
+                    renderLookupMatches();
+                    $("scannerStatus").textContent = `Scanned "${code}" — no matching VIP customer found.`;
+                    toast(`Code ${code} not found`);
+                  }
+                  return;
+                }
+              }
+            } catch (_) {}
+            state.scannerRaf = requestAnimationFrame(tick);
+          };
+          state.scannerRaf = requestAnimationFrame(tick);
+        } catch (err) {
+          stopScanner();
+          $("scannerStatus").textContent = "Camera permission denied or unavailable. Enter the VIP code manually below.";
+        }
+      }
+
+      function renderLookupMatches() {
+        const q = ($("manualLookupInput").value || "").trim().toLowerCase();
+        const box = $("lookupResults");
+        if (!q) {
+          box.innerHTML = `<p class="hint">Type a VIP code, phone number, or name to look up a customer.</p>`;
+          return;
+        }
+        const matches = Object.entries(state.customers)
+          .filter(([, c]) => `${c.code || ""} ${c.name || ""} ${c.phone || ""}`.toLowerCase().includes(q))
+          .slice(0, 8);
+
+        if (!matches.length) {
+          box.innerHTML = `<p class="hint">No matching customers for "${esc(q)}".</p>`;
+          return;
+        }
+        box.innerHTML = matches.map(([id, c]) => `
+          <button type="button" class="lookup-item" data-pick-cust="${esc(id)}">
+            <div>
+              <strong>${esc(c.name)}</strong><br />
+              <span class="hint">${esc(c.phone)}</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="mono">${esc(c.code)}</span><br />
+              <span class="hint">${c.visits || 1} visit(s)</span>
+            </div>
+          </button>
+        `).join("");
+
+        box.querySelectorAll("[data-pick-cust]").forEach((btn) => {
+          btn.addEventListener("click", () => selectCustomer(btn.dataset.pickCust));
+        });
+      }
+
+      function selectCustomer(id, switchToCheckinTab) {
+        state.selectedCustomerId = id;
+        if (switchToCheckinTab) activateTab("checkin");
+        renderSelectedCustomer();
+      }
+
+      function renderSelectedCustomer() {
+        const id = state.selectedCustomerId;
+        const c = id ? state.customers[id] : null;
+        if (!c) {
+          $("noCustomerSelected").classList.remove("hidden");
+          $("customerDetailContent").classList.add("hidden");
+          return;
+        }
+        $("noCustomerSelected").classList.add("hidden");
+        const container = $("customerDetailContent");
+        container.classList.remove("hidden");
+
+        const milestone = getMilestoneVisits();
+        const visits = Number(c.visits) || 0;
+        const redeemedMilestones = Number(c.rewardsRedeemed) || 0;
+        const milestoneReady = visits >= (redeemedMilestones + 1) * milestone;
+        const progressVisits = milestoneReady ? milestone : (visits % milestone);
+        const progressPct = Math.min(100, Math.round((progressVisits / milestone) * 100));
+
+        const linkedFeedback = getFeedbackForCode(c.code);
+        const refMatch = c.referredBy ? findCustomerByCode(c.referredBy) : null;
+        const canCreditRef = Boolean(refMatch && refMatch[0] !== id && !c.referralCredited);
+
+        const waMsg = `Hi ${c.name}, thank you for visiting ${state.config.brandName}! Your VIP code is ${c.code}.`;
+        const waHref = waUrl(c.phone, waMsg);
+        const smsHref = smsUrl(c.phone, waMsg);
+
+        container.innerHTML = `
+          <div class="pass-header">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 style="font-size:1.3rem;">${esc(c.name)}</h2>
+                ${c.redeemed
+                  ? `<span class="badge badge-ok">Welcome Redeemed</span>`
+                  : `<span class="badge badge-warn">Welcome Unclaimed • Due ${fmtDate(c.expiresAt)}</span>`}
+                ${milestoneReady ? `<span class="badge badge-accent">Milestone Reward Ready!</span>` : ""}
+              </div>
+              <p class="hint" style="margin-top:4px;">
+                ${esc(c.phone)}${c.email ? ` • ${esc(c.email)}` : ""}${c.telegram ? ` • ${esc(c.telegram)}` : ""}
+              </p>
+              <p class="hint" style="margin-top:2px;">
+                Joined ${fmtDate(c.createdAt)} • Last Visit: ${fmtDateTime(c.lastVisit || c.createdAt)}
+                ${c.birthday ? ` • Birthday: ${esc(c.birthday)}` : ""}
+              </p>
+              ${c.referredBy ? `
+                <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="badge badge-accent">Referred by ${esc(c.referredBy)}${refMatch ? ` (${esc(refMatch[1].name)})` : ""}</span>
+                  ${canCreditRef
+                    ? `<button type="button" class="btn-sm btn-ok" id="detailCreditRefBtn">Credit Referrer (+${state.config.pointsPerVisit} pts)</button>`
+                    : (c.referralCredited ? `<span class="badge badge-ok">Referrer Credited</span>` : "")}
+                </div>` : ""}
+            </div>
+            <div style="text-align:right;">
+              <div class="pass-code-lg">${esc(c.code)}</div>
+              <button type="button" class="btn-sm btn-ghost" id="detailCopyCodeBtn">Copy Code</button>
+            </div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="stat-tile"><div class="stat-num">${visits}</div><div class="stat-lbl">Visits</div></div>
+            <div class="stat-tile"><div class="stat-num">${Number(c.points) || 0}</div><div class="stat-lbl">Points</div></div>
+            <div class="stat-tile"><div class="stat-num">${Number(c.referralsCount) || 0}</div><div class="stat-lbl">Referrals</div></div>
+            <div class="stat-tile"><div class="stat-num">${redeemedMilestones}</div><div class="stat-lbl">Milestones</div></div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-head">
+              <strong>Reward Progress (${milestone}-Visit Milestone)</strong>
+              <span class="hint">${milestoneReady ? "Ready to redeem!" : `${progressVisits} / ${milestone} visits`}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+            <p class="hint" style="margin-top:6px;">${esc(state.config.rewardMilestoneLabel || "")}</p>
+          </div>
+
+          <div class="actions-row" style="margin-bottom:16px;">
+            ${!c.redeemed ? `<button type="button" class="btn-primary" id="detailRedeemWelcomeBtn">Redeem Welcome Voucher (+1 Visit)</button>` : ""}
+            <button type="button" class="btn-ok" id="detailCheckinBtn">Check In (+1 Visit)</button>
+            ${milestoneReady ? `<button type="button" class="btn-warn" id="detailRedeemMilestoneBtn">Redeem Milestone Reward</button>` : ""}
+            <button type="button" id="detailEditBtn">Edit Customer</button>
+            ${waHref ? `<a class="btn btn-sm btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+            ${smsHref ? `<a class="btn btn-sm" href="${smsHref}">SMS</a>` : ""}
+          </div>
+
+          <div class="field">
+            <label for="detailNotesInput">Private Staff Notes</label>
+            <textarea id="detailNotesInput" placeholder="Add fit/size notes, favorite colors, VIP preferences...">${esc(c.staffNotes || "")}</textarea>
+            <div class="actions-row" style="margin-top:8px;">
+              <button type="button" class="btn-sm btn-primary" id="detailSaveNotesBtn">Save Notes</button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div>
+            <h3 style="font-size:0.95rem;margin-bottom:8px;">Linked Customer Feedback (${linkedFeedback.length})</h3>
+            ${linkedFeedback.length ? linkedFeedback.map((f) => `
+              <div class="fb-item" style="margin-bottom:8px;padding:11px 12px;">
+                <div class="queue-head">
+                  <span class="stars-inline">${"★".repeat(Math.max(0, Math.min(5, Number(f.rating) || 0)))}${"☆".repeat(Math.max(0, 5 - (Number(f.rating) || 0)))} (${f.rating}/5)</span>
+                  <span class="hint">${fmtDateTime(f.createdAt)}</span>
+                </div>
+                ${f.comment ? `<div style="font-size:0.86rem;">${esc(f.comment)}</div>` : `<div class="hint">No comment left.</div>`}
+              </div>
+            `).join("") : (c.rating
+              ? `<p class="hint">Legacy rating: ${c.rating}/5 ★ ${c.reviewNote ? `— "${esc(c.reviewNote)}"` : ""}</p>`
+              : `<p class="hint">No feedback submitted for ${esc(c.code)} yet.</p>`)}
+          </div>
+        `;
+
+        $("detailCopyCodeBtn").addEventListener("click", () => copyText(c.code, "VIP code copied!"));
+        const redeemBtn = $("detailRedeemWelcomeBtn");
+        if (redeemBtn) redeemBtn.addEventListener("click", () => redeemWelcomeVoucher(id).catch(() => toast("Failed to update.")));
+        $("detailCheckinBtn").addEventListener("click", () => checkInCustomer(id).catch(() => toast("Failed to check in.")));
+        const milestoneBtn = $("detailRedeemMilestoneBtn");
+        if (milestoneBtn) milestoneBtn.addEventListener("click", () => redeemMilestoneReward(id).catch(() => toast("Failed to redeem milestone.")));
+        const creditBtn = $("detailCreditRefBtn");
+        if (creditBtn) creditBtn.addEventListener("click", () => creditReferrerForCustomer(id).catch(() => toast("Failed to credit referrer.")));
+        $("detailEditBtn").addEventListener("click", () => openCustomerDialog(id));
+        $("detailSaveNotesBtn").addEventListener("click", async () => {
+          try {
+            await patchCustomer(id, { staffNotes: $("detailNotesInput").value.trim() });
+            toast("Staff notes saved.");
+          } catch (_) {
+            toast("Could not save notes.");
+          }
+        });
+      }
+
+      /* ---------- Tab 2: Customers Table & CSV ---------- */
+      function filteredCustomers() {
+        const q = ($("custSearch").value || "").trim().toLowerCase();
+        const f = $("custFilter").value;
+        const milestone = getMilestoneVisits();
+        return Object.entries(state.customers)
+          .filter(([, c]) => {
+            if (!c) return false;
+            const visits = Number(c.visits) || 0;
+            const redeemedMilestones = Number(c.rewardsRedeemed) || 0;
+            if (f === "unclaimed" && c.redeemed) return false;
+            if (f === "redeemed" && !c.redeemed) return false;
+            if (f === "repeat" && visits < 2) return false;
+            if (f === "milestone" && visits < (redeemedMilestones + 1) * milestone) return false;
+            if (f === "notes" && !String(c.staffNotes || "").trim()) return false;
+            if (!q) return true;
+            return `${c.name || ""} ${c.phone || ""} ${c.code || ""} ${c.email || ""} ${c.telegram || ""} ${c.staffNotes || ""}`
+              .toLowerCase()
+              .includes(q);
+          })
+          .sort((a, b) => new Date(b[1].lastVisit || b[1].createdAt || 0) - new Date(a[1].lastVisit || a[1].createdAt || 0));
+      }
+
+      function renderCustomers() {
+        const rows = filteredCustomers();
+        const body = $("custTableBody");
+        const milestone = getMilestoneVisits();
+        if (!rows.length) {
+          body.innerHTML = `<tr><td colspan="5" class="hint" style="text-align:center;padding:24px;">No customers match your current filter.</td></tr>`;
+          return;
+        }
+        body.innerHTML = rows.map(([id, c]) => {
+          const visits = Number(c.visits) || 0;
+          const redeemedMilestones = Number(c.rewardsRedeemed) || 0;
+          const ready = visits >= (redeemedMilestones + 1) * milestone;
+          const ratingInfo = customerRatingSummary(c);
+          const refLink = `${getPublicLoyaltyUrl()}?ref=${encodeURIComponent(c.code || "")}`;
+          const inviteMsg = `Thank you for visiting ${state.config.brandName}, ${c.name}! ${state.config.referralOffer}. Share your link: ${refLink}`;
+          const waHref = waUrl(c.phone, inviteMsg);
+
+          return `
+            <tr>
+              <td>
+                <strong>${esc(c.name)}</strong><br />
+                <span class="hint">${esc(c.phone)}</span>
+                ${c.telegram ? `<br /><span class="hint">${esc(c.telegram)}</span>` : ""}
+                ${c.referredBy ? `<br /><span class="badge badge-accent">Ref: ${esc(c.referredBy)}</span>` : ""}
+                ${c.staffNotes ? `<br /><span class="hint" title="${esc(c.staffNotes)}">Note: ${esc(c.staffNotes.slice(0, 48))}${c.staffNotes.length > 48 ? "…" : ""}</span>` : ""}
+              </td>
+              <td>
+                <span class="mono">${esc(c.code)}</span><br />
+                ${c.redeemed
+                  ? `<span class="badge badge-ok">Redeemed</span>`
+                  : `<span class="badge badge-warn">Due ${fmtDate(c.expiresAt)}</span>`}
+                ${c.birthday ? `<br /><span class="hint">Bday: ${esc(c.birthday)}</span>` : ""}
+              </td>
+              <td>
+                <strong>${visits} visit(s)</strong> • ${Number(c.points) || 0} pts<br />
+                <span class="hint">Last: ${fmtDate(c.lastVisit || c.createdAt)} • ${Number(c.referralsCount) || 0} ref</span>
+                ${ready ? `<br /><span class="badge badge-accent">Milestone Ready</span>` : ""}
+              </td>
+              <td>
+                ${ratingInfo.avg !== null
+                  ? `<span class="stars-inline">${ratingInfo.avg.toFixed(1)}/5 ★</span> <span class="hint">(${ratingInfo.count})</span>`
+                  : "—"}
+                ${ratingInfo.latestNote ? `<br /><span class="hint">${esc(ratingInfo.latestNote.slice(0, 50))}${ratingInfo.latestNote.length > 50 ? "…" : ""}</span>` : ""}
+              </td>
+              <td>
+                <div class="actions-row">
+                  <button type="button" class="btn-sm btn-primary" data-inspect="${esc(id)}">Check In</button>
+                  ${!c.redeemed
+                    ? `<button type="button" class="btn-sm btn-ok" data-redeem="${esc(id)}">Redeem</button>`
+                    : `<button type="button" class="btn-sm" data-visit="${esc(id)}">+1 Visit</button>`}
+                  <button type="button" class="btn-sm" data-edit="${esc(id)}">Edit</button>
+                  ${waHref ? `<a class="btn btn-sm btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">WA</a>` : ""}
+                  <button type="button" class="btn-sm btn-danger" data-del="${esc(id)}">Delete</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join("");
+
+        body.querySelectorAll("[data-inspect]").forEach((b) => {
+          b.addEventListener("click", () => selectCustomer(b.dataset.inspect, true));
+        });
+        body.querySelectorAll("[data-redeem]").forEach((b) => {
+          b.addEventListener("click", () => redeemWelcomeVoucher(b.dataset.redeem).catch(() => toast("Failed to redeem.")));
+        });
+        body.querySelectorAll("[data-visit]").forEach((b) => {
+          b.addEventListener("click", () => checkInCustomer(b.dataset.visit).catch(() => toast("Failed to add visit.")));
+        });
+        body.querySelectorAll("[data-edit]").forEach((b) => {
+          b.addEventListener("click", () => openCustomerDialog(b.dataset.edit));
+        });
+        body.querySelectorAll("[data-del]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const id = b.dataset.del;
+            const name = state.customers[id]?.name || "this customer";
+            if (!confirm(`Delete ${name} permanently?`)) return;
+            try {
+              await dbRequest(`customers/${id}`, { method: "DELETE" });
+              delete state.customers[id];
+              if (state.selectedCustomerId === id) state.selectedCustomerId = null;
+              renderAll();
+              toast("Customer deleted.");
+            } catch (_) {
+              toast("Could not delete customer.");
+            }
+          });
+        });
+      }
+
+      $("exportCsvBtn").addEventListener("click", () => {
+        const headers = [
+          "Name", "Phone", "Email", "Telegram", "Birthday", "Code",
+          "Redeemed", "RedeemedAt", "Visits", "Points", "LastVisit",
+          "Referrals", "ReferredBy", "RewardsRedeemed", "AvgFeedbackRating",
+          "FeedbackCount", "StaffNotes", "CreatedAt"
+        ];
+        const lines = [headers.join(",")];
+        Object.values(state.customers).forEach((c) => {
+          if (!c) return;
+          const r = customerRatingSummary(c);
+          const vals = [
+            c.name, c.phone, c.email, c.telegram, c.birthday, c.code,
+            c.redeemed, c.redeemedAt, c.visits, c.points, c.lastVisit || c.createdAt,
+            c.referralsCount, c.referredBy, c.rewardsRedeemed || 0,
+            r.avg !== null ? r.avg.toFixed(1) : "", r.count,
+            c.staffNotes || "", c.createdAt
+          ];
+          lines.push(vals.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(state.config.brandName || "zemenay").toLowerCase().replace(/\s+/g, "-")}-customers.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      /* ---------- Tab 3: Feedback Viewer ---------- */
+      function renderFeedbackTab() {
+        const q = ($("fbSearch").value || "").trim().toLowerCase();
+        const filter = $("fbFilter").value;
+        const entries = Object.entries(state.feedback)
+          .filter(([, f]) => f && typeof f === "object")
+          .map(([fid, f]) => {
+            const match = findCustomerByCode(f.code);
+            return {
+              fid,
+              ...f,
+              custId: match ? match[0] : null,
+              cust: match ? match[1] : null
+            };
+          })
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+        const lowCount = entries.filter((e) => Number(e.rating) <= 3).length;
+        const avg = entries.length
+          ? (entries.reduce((s, e) => s + (Number(e.rating) || 0), 0) / entries.length).toFixed(1)
+          : "—";
+        $("fbSummaryLabel").textContent = `${entries.length} feedback submission(s) • Average ${avg}/5 • ${lowCount} needing attention (1–3★)`;
+
+        const filtered = entries.filter((e) => {
+          const r = Number(e.rating) || 0;
+          if (filter === "low" && r > 3) return false;
+          if (filter === "5" && r !== 5) return false;
+          if (filter === "4" && r !== 4) return false;
+          if (!q) return true;
+          const name = e.cust?.name || e.name || "";
+          const phone = e.cust?.phone || e.phone || "";
+          return `${e.code || ""} ${name} ${phone} ${e.comment || ""}`.toLowerCase().includes(q);
+        });
+
+        const box = $("feedbackList");
+        if (!filtered.length) {
+          box.innerHTML = `<p class="hint">No feedback entries match this filter.</p>`;
+          return;
+        }
+        box.innerHTML = filtered.map((e) => {
+          const rating = Math.max(0, Math.min(5, Number(e.rating) || 0));
+          const displayName = e.cust?.name || e.name || "VIP Guest";
+          const displayPhone = e.cust?.phone || e.phone || "";
+          const followMsg = `Hi ${displayName}, thank you for your feedback to ${state.config.brandName}. We'd love to follow up with you!`;
+          const waHref = waUrl(displayPhone, followMsg);
+          const smsHref = smsUrl(displayPhone, followMsg);
+          return `
+            <div class="fb-item">
+              <div class="queue-head">
+                <div>
+                  <strong>${esc(displayName)}</strong>
+                  ${displayPhone ? `<span class="hint"> (${esc(displayPhone)})</span>` : ""}
+                  <span class="mono" style="margin-left:8px;">${esc(e.code)}</span>
+                </div>
+                <div class="actions-row">
+                  <span class="badge ${rating <= 3 ? "badge-danger" : "badge-ok"}">${"★".repeat(rating)} (${rating}/5)</span>
+                  <span class="hint">${fmtDateTime(e.createdAt)}</span>
+                </div>
+              </div>
+              <div class="queue-msg">${e.comment ? esc(e.comment) : "(No written comment)"}</div>
+              <div class="actions-row">
+                ${e.custId ? `<button type="button" class="btn-sm btn-primary" data-fb-cust="${esc(e.custId)}">Open Customer Pass</button>` : ""}
+                ${waHref ? `<a class="btn btn-sm btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp Follow-Up</a>` : ""}
+                ${smsHref ? `<a class="btn btn-sm" href="${smsHref}">SMS</a>` : ""}
+                <button type="button" class="btn-sm btn-danger" data-fb-del="${esc(e.fid)}">Delete</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        box.querySelectorAll("[data-fb-cust]").forEach((b) => {
+          b.addEventListener("click", () => selectCustomer(b.dataset.fbCust, true));
+        });
+        box.querySelectorAll("[data-fb-del]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const fid = b.dataset.fbDel;
+            if (!confirm("Delete this feedback entry?")) return;
+            try {
+              await dbRequest(`feedback/${fid}`, { method: "DELETE" });
+              delete state.feedback[fid];
+              renderAll();
+              toast("Feedback deleted.");
+            } catch (_) {
+              toast("Could not delete feedback.");
+            }
+          });
+        });
+      }
+
+      /* ---------- Tab 4: Follow-Up Queue ---------- */
+      function buildQueueItems() {
+        const showAll = $("includeAllReminders").checked;
+        const cfg = state.config;
+        const items = [];
+        Object.entries(state.customers).forEach(([id, c]) => {
+          if (!c) return;
+          const actions = c.actions || {};
+          const age = daysSince(c.createdAt);
+          const bdayDays = daysUntilBirthday(c.birthday);
+          const hasFeedback = getFeedbackForCode(c.code).length > 0 || Boolean(c.rating);
+
+          if (!c.redeemed && !actions.reminder7Sent && (age >= 7 || showAll)) {
+            items.push({
+              id, c, type: "reminder7Sent",
+              label: age >= 7 ? "7-Day Unclaimed Reminder" : `Unclaimed (${age}d ago)`,
+              badge: "badge-warn",
+              msg: `Hi ${c.name}! We still owe you your ${cfg.brandName} reward: ${cfg.welcomeOffer}. Show code ${c.code} before ${fmtDate(c.expiresAt)}!`
+            });
+          }
+          if (bdayDays !== null && bdayDays >= 0 && bdayDays <= 7 && !actions.birthdaySent) {
+            items.push({
+              id, c, type: "birthdaySent",
+              label: bdayDays === 0 ? "Birthday Today!" : `Birthday in ${bdayDays} day(s)`,
+              badge: "badge-accent",
+              msg: `Happy early birthday, ${c.name}! Celebrate with ${cfg.brandName}: ${cfg.birthdayOffer}. Show your VIP code ${c.code} this week!`
+            });
+          }
+          if (!actions.reviewSent && !hasFeedback) {
+            items.push({
+              id, c, type: "reviewSent",
+              label: "Post-Visit Review Request",
+              badge: "badge-ok",
+              msg: `Hi ${c.name}, thank you for visiting ${cfg.brandName}! How was your experience? Tap here to leave a quick review: ${cfg.reviewUrl}`
+            });
+          }
+        });
+        return items;
+      }
+
+      function renderQueue() {
+        const items = buildQueueItems();
+        $("queueCountLabel").textContent = `${items.length} follow-up message(s) ready to send.`;
+        const box = $("queueContainer");
+        if (!items.length) {
+          box.innerHTML = `<p class="hint">All caught up! Toggle "Show all unclaimed" to preview messages right after a check-in.</p>`;
+          return;
+        }
+        box.innerHTML = items.map((it, idx) => {
+          const tg = tgUrl(it.c.telegram);
+          const waHref = waUrl(it.c.phone, it.msg);
+          const smsHref = smsUrl(it.c.phone, it.msg);
+          return `
+            <div class="queue-item">
+              <div class="queue-head">
+                <strong>${esc(it.c.name)} <span class="hint">(${esc(it.c.phone)})</span></strong>
+                <span class="badge ${it.badge}">${esc(it.label)}</span>
+              </div>
+              <div class="queue-msg">${esc(it.msg)}</div>
+              <div class="actions-row">
+                ${waHref ? `<a class="btn btn-sm btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+                ${smsHref ? `<a class="btn btn-sm" href="${smsHref}">SMS</a>` : ""}
+                ${tg ? `<a class="btn btn-sm btn-tg" href="${tg}" target="_blank" rel="noopener noreferrer" data-copy-idx="${idx}">Telegram</a>` : ""}
+                <button type="button" class="btn-sm" data-copy-idx="${idx}">Copy</button>
+                <button type="button" class="btn-sm btn-ok" data-mark-id="${esc(it.id)}" data-mark-type="${it.type}">Mark Sent</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        box.querySelectorAll("[data-copy-idx]").forEach((el) => {
+          el.addEventListener("click", () => copyText(items[Number(el.dataset.copyIdx)].msg, "Message copied!"));
+        });
+        box.querySelectorAll("[data-mark-id]").forEach((el) => {
+          el.addEventListener("click", async () => {
+            const id = el.dataset.markId;
+            const key = el.dataset.markType;
+            const nextActions = { ...(state.customers[id]?.actions || {}), [key]: true };
+            try {
+              await patchCustomer(id, { actions: nextActions });
+              toast("Marked as sent.");
+            } catch (_) {
+              toast("Could not update reminder status.");
+            }
+          });
+        });
+      }
+
+      /* ---------- Tab 5: Broadcast ---------- */
+      function bcTargets() {
+        const aud = $("bcAudience").value;
+        const milestone = getMilestoneVisits();
+        return Object.entries(state.customers).filter(([, c]) => {
+          if (!c) return false;
+          const visits = Number(c.visits) || 0;
+          const redeemedMilestones = Number(c.rewardsRedeemed) || 0;
+          if (aud === "unclaimed") return !c.redeemed;
+          if (aud === "repeat") return visits >= 2;
+          if (aud === "milestone") return visits >= (redeemedMilestones + 1) * milestone;
+          return true;
+        });
+      }
+
+      function renderBroadcast() {
+        const list = bcTargets();
+        const rawMsg = $("bcText").value.trim() || `Hi {name}! Exclusive VIP update from ${state.config.brandName} today.`;
+        const box = $("bcRecipientList");
+        if (!list.length) {
+          box.innerHTML = `<p class="hint">No recipients match this audience.</p>`;
+        } else {
+          box.innerHTML = list.map(([id, c]) => {
+            const msg = rawMsg
+              .replace(/\{name\}/gi, c.name || "friend")
+              .replace(/\{code\}/gi, c.code || "");
+            const done = state.bcSentIds.has(id);
+            const waHref = waUrl(c.phone, msg);
+            const smsHref = smsUrl(c.phone, msg);
+            return `
+              <div class="bc-row" style="${done ? "opacity:.55;" : ""}">
+                <div><strong>${esc(c.name)}</strong> <span class="hint">${esc(c.phone)} • ${esc(c.code)}</span></div>
+                <div class="actions-row">
+                  ${waHref ? `<a class="btn btn-sm btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer" data-bcsent="${esc(id)}">WhatsApp</a>` : ""}
+                  ${smsHref ? `<a class="btn btn-sm" href="${smsHref}" data-bcsent="${esc(id)}">SMS</a>` : ""}
+                  <button type="button" class="btn-sm" data-bccopy="${esc(id)}">Copy</button>
+                  ${done ? `<span class="badge badge-ok">Sent</span>` : ""}
+                </div>
+              </div>`;
+          }).join("");
+
+          box.querySelectorAll("[data-bcsent]").forEach((el) => {
+            el.addEventListener("click", () => { state.bcSentIds.add(el.dataset.bcsent); renderBroadcast(); });
+          });
+          box.querySelectorAll("[data-bccopy]").forEach((el) => {
+            el.addEventListener("click", () => {
+              const c = state.customers[el.dataset.bccopy];
+              if (!c) return;
+              const msg = rawMsg
+                .replace(/\{name\}/gi, c.name || "friend")
+                .replace(/\{code\}/gi, c.code || "");
+              copyText(msg, `Message copied for ${c.name}!`);
+              state.bcSentIds.add(el.dataset.bccopy);
+              renderBroadcast();
+            });
+          });
+        }
+
+        const hist = Object.values(state.broadcasts)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        $("bcHistoryList").innerHTML = hist.length
+          ? hist.map((b) => `
+              <div style="padding:9px 0;border-bottom:1px solid var(--border);">
+                <strong>${fmtDateTime(b.createdAt)}</strong>
+                <span class="hint">(${b.count || 0} recipients${b.audience ? ` • ${esc(b.audience)}` : ""}${b.sentBy ? ` • ${esc(b.sentBy)}` : ""})</span>
+                <div style="margin-top:3px;color:var(--text);">${esc(b.text)}</div>
+              </div>`).join("")
+          : "No broadcasts logged yet.";
+      }
+
+      /* ---------- Tab 6: Store QR & Public /config ---------- */
+      function renderStoreQr() {
+        const target = getPublicLoyaltyUrl();
+        const box = $("qrBox");
+        box.textContent = "";
+        if (typeof QRCode === "undefined") {
+          const p = document.createElement("p");
+          p.className = "hint";
+          p.style.color = "#111";
+          p.style.textAlign = "center";
+          p.textContent = `QR preview loading... URL: ${target}`;
+          box.appendChild(p);
+          return;
+        }
+        new QRCode(box, {
+          text: target,
+          width: 220,
+          height: 220,
+          colorDark: "#111111",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      /* ---------- Add / Edit Customer Dialog ---------- */
+      function openCustomerDialog(id) {
+        const dialog = $("customerDialog");
+        const isNew = !id;
+        $("dialogTitle").textContent = isNew ? "Add Walk-In Customer" : "Edit Customer Record";
+        $("editId").value = id || "";
+
+        if (isNew) {
+          $("editName").value = "";
+          $("editPhone").value = "";
+          $("editEmail").value = "";
+          $("editTelegram").value = "";
+          $("editBirthday").value = "";
+          $("editCode").value = makeVoucherCode();
+          $("editVisits").value = 1;
+          $("editPoints").value = Number(state.config.pointsPerVisit) || 10;
+          $("editRewardsRedeemed").value = 0;
+          $("editReferredBy").value = "";
+          $("editRedeemed").checked = false;
+          $("editStaffNotes").value = "";
+        } else {
+          const c = state.customers[id];
+          if (!c) return;
+          $("editName").value = c.name || "";
+          $("editPhone").value = c.phone || "";
+          $("editEmail").value = c.email || "";
+          $("editTelegram").value = c.telegram || "";
+          $("editBirthday").value = c.birthday || "";
+          $("editCode").value = c.code || "";
+          $("editVisits").value = Number(c.visits) || 0;
+          $("editPoints").value = Number(c.points) || 0;
+          $("editRewardsRedeemed").value = Number(c.rewardsRedeemed) || 0;
+          $("editReferredBy").value = c.referredBy || "";
+          $("editRedeemed").checked = Boolean(c.redeemed);
+          $("editStaffNotes").value = c.staffNotes || "";
+        }
+        dialog.showModal();
+      }
+
+      $("customerDialogForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = $("editId").value.trim();
+        const name = $("editName").value.trim();
+        const phone = $("editPhone").value.trim();
+        if (!name || !phone) return toast("Name and phone are required.");
+
+        const btn = $("saveDialogBtn");
+        btn.disabled = true;
+        const now = new Date();
+        const nowIso = now.toISOString();
+        const code = ($("editCode").value.trim() || makeVoucherCode()).toUpperCase();
+        const redeemed = $("editRedeemed").checked;
+
+        try {
+          if (!id) {
+            const days = Math.max(1, Number(state.config.voucherDays) || 14);
+            const expires = new Date(now.getTime() + days * 86400000);
+            const record = {
+              name,
+              phone,
+              email: $("editEmail").value.trim(),
+              telegram: $("editTelegram").value.trim(),
+              birthday: $("editBirthday").value,
+              code,
+              referredBy: $("editReferredBy").value.trim().toUpperCase(),
+              createdAt: nowIso,
+              lastVisit: nowIso,
+              expiresAt: expires.toISOString(),
+              redeemed,
+              redeemedAt: redeemed ? nowIso : "",
+              visits: Math.max(0, Number($("editVisits").value) || 1),
+              points: Math.max(0, Number($("editPoints").value) || 0),
+              referralsCount: 0,
+              rewardsRedeemed: Math.max(0, Number($("editRewardsRedeemed").value) || 0),
+              rating: 0,
+              reviewNote: "",
+              staffNotes: $("editStaffNotes").value.trim(),
+              actions: { reviewSent: false, birthdaySent: false, reminder7Sent: false }
+            };
+            const created = await dbRequest("customers", { method: "POST", body: record });
+            const newId = created?.name;
+            if (newId) {
+              state.customers[newId] = record;
+              state.selectedCustomerId = newId;
+            }
+            toast(`Added ${name} (${code})`);
+          } else {
+            const existing = state.customers[id] || {};
+            const patch = {
+              name,
+              phone,
+              email: $("editEmail").value.trim(),
+              telegram: $("editTelegram").value.trim(),
+              birthday: $("editBirthday").value,
+              code,
+              referredBy: $("editReferredBy").value.trim().toUpperCase(),
+              redeemed,
+              redeemedAt: redeemed ? (existing.redeemedAt || nowIso) : "",
+              visits: Math.max(0, Number($("editVisits").value) || 0),
+              points: Math.max(0, Number($("editPoints").value) || 0),
+              rewardsRedeemed: Math.max(0, Number($("editRewardsRedeemed").value) || 0),
+              staffNotes: $("editStaffNotes").value.trim()
+            };
+            await patchCustomer(id, patch);
+            toast(`Updated ${name}`);
+          }
+          $("customerDialog").close();
+          renderAll();
+        } catch (_) {
+          toast("Could not save customer.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("closeDialogBtn").addEventListener("click", () => $("customerDialog").close());
+      $("cancelDialogBtn").addEventListener("click", () => $("customerDialog").close());
+      $("customerDialog").addEventListener("click", (e) => {
+        if (e.target === $("customerDialog")) $("customerDialog").close();
+      });
+
+      /* ---------- KPIs & Master Render ---------- */
+      function renderAll() {
+        const allCust = Object.values(state.customers).filter(Boolean);
+        const allFb = Object.values(state.feedback).filter((f) => f && Number(f.rating) > 0);
+        $("kpiTotal").textContent = allCust.length;
+        $("kpiUnclaimed").textContent = allCust.filter((c) => !c.redeemed).length;
+        $("kpiRedeemed").textContent = allCust.filter((c) => c.redeemed).length;
+        if (allFb.length) {
+          const avg = allFb.reduce((s, f) => s + Number(f.rating), 0) / allFb.length;
+          $("kpiRating").textContent = `${avg.toFixed(1)} ★`;
+          $("kpiRatingSub").textContent = `Avg Rating (${allFb.length} review${allFb.length === 1 ? "" : "s"})`;
+        } else {
+          $("kpiRating").textContent = "—";
+          $("kpiRatingSub").textContent = "Avg Rating (0 reviews)";
+        }
+
+        renderLookupMatches();
+        renderSelectedCustomer();
+        renderCustomers();
+        renderFeedbackTab();
+        renderQueue();
+        renderBroadcast();
+      }
+
+      /* ---------- Navigation & Event Wiring ---------- */
+      function activateTab(tabName) {
+        if (tabName !== "checkin") stopScanner();
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.tab === tabName;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `tab-${tabName}`);
+        });
+        if (tabName === "settings") renderStoreQr();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+      });
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("authError");
+        errEl.classList.add("hidden");
+        const email = $("loginEmail").value.trim();
+        const password = $("loginPassword").value;
+        if (!email || !password) return;
+
+        const btn = $("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        try {
+          await signInWithEmailPassword(email, password);
+          $("loginPassword").value = "";
+          await enterDashboard();
+          toast("Signed in.");
+        } catch (err) {
+          errEl.textContent = err.message || "Could not sign in.";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      });
+
+      $("signOutBtn").addEventListener("click", () => {
+        clearAuthSession();
+        showAuthView("");
+        toast("Signed out.");
+      });
+
+      $("startScanBtn").addEventListener("click", startScanner);
+      $("stopScanBtn").addEventListener("click", () => {
+        stopScanner();
+        $("scannerStatus").textContent = "Camera stopped.";
+      });
+      $("walkinAddBtn").addEventListener("click", () => openCustomerDialog(""));
+      $("addCustomerBtn").addEventListener("click", () => openCustomerDialog(""));
+
+      $("manualLookupInput").addEventListener("input", renderLookupMatches);
+      $("manualLookupInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("manualLookupBtn").click();
+        }
+      });
+      $("manualLookupBtn").addEventListener("click", () => {
+        const q = ($("manualLookupInput").value || "").trim();
+        if (!q) return;
+        const exact = findCustomerByCode(q);
+        if (exact) {
+          selectCustomer(exact[0]);
+          toast(`Loaded ${exact[1].name}`);
+          return;
+        }
+        const firstBtn = $("lookupResults").querySelector("[data-pick-cust]");
+        if (firstBtn) firstBtn.click();
+        else toast("No matching customer found.");
+      });
+
+      $("custSearch").addEventListener("input", renderCustomers);
+      $("custFilter").addEventListener("change", renderCustomers);
+      $("refreshBtn").addEventListener("click", syncAllData);
+      $("fbSearch").addEventListener("input", renderFeedbackTab);
+      $("fbFilter").addEventListener("change", renderFeedbackTab);
+      $("refreshFbBtn").addEventListener("click", syncAllData);
+      $("includeAllReminders").addEventListener("change", renderQueue);
+
+      $("bcTemplateSlow").addEventListener("click", () => {
+        $("bcText").value = `Hi {name}! Slow Monday treat at ${state.config.brandName}: enjoy 20% off in-store today only (2 PM - 6 PM). Show code {code} to redeem!`;
+        renderBroadcast();
+      });
+      $("bcTemplateDrop").addEventListener("click", () => {
+        $("bcText").value = `Hi {name}! VIP early access — a new ${state.config.brandName} capsule just dropped. Stop by first before pieces sell out!`;
+        renderBroadcast();
+      });
+      $("bcAudience").addEventListener("change", () => { state.bcSentIds.clear(); renderBroadcast(); });
+      $("bcText").addEventListener("input", renderBroadcast);
+      $("bcCopyAllBtn").addEventListener("click", () => {
+        const phones = bcTargets().map(([, c]) => c.phone).join(", ");
+        copyText(`${$("bcText").value}\n\nNumbers: ${phones}`, "Message & phone list copied!");
+      });
+      $("bcLogBtn").addEventListener("click", async () => {
+        const text = $("bcText").value.trim();
+        if (!text) return toast("Write a broadcast message first.");
+        const entry = {
+          text,
+          count: bcTargets().length,
+          audience: $("bcAudience").value,
+          sentBy: state.auth?.email || "",
+          createdAt: new Date().toISOString()
+        };
+        try {
+          const res = await dbRequest("broadcasts", { method: "POST", body: entry });
+          const id = res?.name || ("bc_" + Date.now());
+          state.broadcasts[id] = entry;
+          state.bcSentIds.clear();
+          renderBroadcast();
+          toast("Broadcast logged to Firebase!");
+        } catch (_) {
+          toast("Could not save broadcast.");
+        }
+      });
+
+      $("regenQrBtn").addEventListener("click", renderStoreQr);
+      $("copyQrLinkBtn").addEventListener("click", () => copyText(getPublicLoyaltyUrl(), "Customer check-in URL copied!"));
+      $("printQrBtn").addEventListener("click", () => window.print());
+      $("downloadQrBtn").addEventListener("click", () => {
+        const canvas = $("qrBox").querySelector("canvas");
+        const img = $("qrBox").querySelector("img");
+        const url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+        if (!url) return toast("QR not ready yet.");
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(state.config.brandName || "zemenay").toLowerCase().replace(/\s+/g, "-")}-store-qr.png`;
+        a.click();
+      });
+
+      $("resetCrimsonBtn").addEventListener("click", () => {
+        $("setAccent").value = "#c01e26";
+        toast("Accent set to ZEMENAY Crimson — click Save Public Settings to apply.");
+      });
+
+      $("saveSettingsBtn").addEventListener("click", async () => {
+        const nextConfig = {
+          brandName: $("setBrand").value.trim() || "ZEMENAY",
+          tagline: $("setTagline").value.trim(),
+          city: $("setCity").value.trim(),
+          accent: $("setAccent").value || "#c01e26",
+          welcomeOffer: $("setWelcome").value.trim() || "15% off your next piece",
+          voucherPrefix: ($("setPrefix").value.trim() || "ZEM").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "ZEM",
+          voucherDays: Math.max(1, Number($("setDays").value) || 14),
+          pointsPerVisit: Math.max(1, Number($("setPoints").value) || 10),
+          rewardMilestoneVisits: Math.max(2, Number($("setMilestoneVisits").value) || 5),
+          rewardMilestoneLabel: $("setMilestoneLabel").value.trim(),
+          birthdayOffer: $("setBirthday").value.trim(),
+          referralOffer: $("setReferral").value.trim(),
+          website: $("setWebsite").value.trim(),
+          reviewUrl: $("setReviewUrl").value.trim(),
+          contactPhone: $("setContactPhone").value.trim(),
+          contactEmail: $("setContactEmail").value.trim(),
+          promoBanner: $("setPromoBanner").value.trim()
+        };
+        const btn = $("saveSettingsBtn");
+        btn.disabled = true;
+        $("settingsStatus").textContent = "Saving...";
+        try {
+          await dbRequest("config", { method: "PUT", body: nextConfig });
+          state.config = { ...DEFAULT_CONFIG, ...nextConfig };
+          applyConfigToUi();
+          renderAll();
+          $("settingsStatus").textContent = "Saved to Firebase /config!";
+          toast("Public store settings updated!");
+        } catch (_) {
+          $("settingsStatus").textContent = "Failed to save settings.";
+          toast("Could not save settings to Firebase.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      /* ---------- PWA Registration & Install Prompt ---------- */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        $("installPwaBtn").classList.remove("hidden");
+      });
+
+      $("installPwaBtn").addEventListener("click", async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        $("installPwaBtn").classList.add("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        state.deferredInstallPrompt = null;
+        $("installPwaBtn").classList.add("hidden");
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.auth) {
+          getValidIdToken(false).catch(() => {});
+        }
+      });
+
+      /* ---------- Init ---------- */
+      $("brandLogo").addEventListener("error", () => {
+        $("brandLogo").dataset.broken = "1";
+        applyConfigToUi();
+      });
+      $("authLogo").addEventListener("error", () => {
+        $("authLogo").classList.add("hidden");
+      });
+
+      async function init() {
+        const stored = loadAuthSession();
+        if (stored && stored.refreshToken) {
+          state.auth = stored;
+          try {
+            await getValidIdToken(false);
+            scheduleTokenRefresh();
+            await enterDashboard();
+            return;
+          } catch (_) {
+            clearAuthSession();
+          }
+        }
+        showAuthView("");
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

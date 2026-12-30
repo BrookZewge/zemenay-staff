@@ -1015,6 +1015,12 @@
         await syncAllData();
       }
 
+      function normalizeAccent(color) {
+        const c = String(color || "").trim().toLowerCase();
+        if (!c || c === "#c8a25e") return "#c01e26";
+        return c;
+      }
+
       /* ---------- Sync All Authorized RTDB Collections ---------- */
       async function syncAllData() {
         setSyncStatus("warn", "Syncing...");
@@ -1027,7 +1033,11 @@
           ]);
           if (cfg && typeof cfg === "object") {
             const { staffPin, ...safeCfg } = cfg;
-            state.config = { ...DEFAULT_CONFIG, ...safeCfg };
+            state.config = {
+              ...DEFAULT_CONFIG,
+              ...safeCfg,
+              accent: normalizeAccent(safeCfg.accent)
+            };
           } else {
             state.config = { ...DEFAULT_CONFIG };
           }
